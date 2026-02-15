@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Puerta Principal</title>
+</head>
+<body>
+    <div class="span">
+        <h1>Gran Puerta Principal</h1>
+        <button onclick="mensajeClinico();">Enviar mensaje a Clínica</button>
+		<button onclick="mensajeCita();">Enviar mensaje a Cita</button>
+    </div>
+
+    <iframe id="miIframeCita" src="citaVeterinaria.html" width="400" height="200"></iframe>
+	<iframe id="miIframeClinica" src="clinica.html" width="400" height="200"></iframe>
+
+    <script type="text/javascript">
+        var idCitaVet = 0;
+		var confirmacion = "";
+		
+		window.alert("Bienvenido a Puerta Principal");
+        console.log("Bienvenido");
+
+        // Escuchar mensajes del iframe Cita Veterinaria
+        window.addEventListener("message", function(event) {
+            
+			//if (event.origin !== "http://cita-vet.com") return;
+
+            // Validar que sea el mensaje esperado
+			if (event.data.title === "id-cita") {
+				
+				console.log("Mensaje recibido desde iframe Veterinaria:");
+
+				// En una PoC básica podemos aceptar todo
+				// En producción validar: event.origin
+				console.log("Origen:", event.origin);
+				console.log("Datos:", event.data);
+			
+				alert("ID recibido: " + event.data.idCita);
+				
+				idCitaVet = event.data.idCita;
+			}
+        });
+		
+		// Escuchar mensajes del iframe Clínica
+        window.addEventListener("message", function(event) {
+            			
+			//if (event.origin !== "http://clinica.com") return;
+
+            // Validar que sea el mensaje esperado
+			if (event.data.title === "confirma-cita") {
+				
+				console.log("Mensaje recibido desde iframe Clínica:");
+
+				// En una PoC básica podemos aceptar todo
+				// En producción validar: event.origin
+				console.log("Origen:", event.origin);
+				console.log("Datos:", event.data);
+				
+				alert("Confirmacion clínica: " + event.data.confirma);
+				
+				confirmacion = event.data.confirma;
+            }
+        });
+
+        function mensajeClinico() {
+            window.alert("Simula envío desde Puerta Principal");
+            console.log("Simula envío de cita a clinica " + idCitaVet);
+			
+			const iframe = document.getElementById("miIframeClinica");
+
+			iframe.contentWindow.postMessage(
+				{ 
+					title: "id-cita-puerta",   // 🔎 identificador del tipo de mensaje
+					idCitaCl: idCitaVet
+				},
+				"*" // En producción usar el dominio específico de Puerta
+			);
+        }
+		
+		function mensajeCita() {
+            window.alert("Simula envío desde Puerta Principal");
+            console.log("Simula envío de confirmacion " + confirmacion);
+			
+			const iframe = document.getElementById("miIframeCita");
+
+			iframe.contentWindow.postMessage(
+				{ 
+					title: "confirma-cita",   // 🔎 identificador del tipo de mensaje
+					confirmacionCita: confirmacion
+				},
+				"*" // En producción usar el dominio específico de Puerta
+			);
+        }
+    </script>
+</body>
+</html>

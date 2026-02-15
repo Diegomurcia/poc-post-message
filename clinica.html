@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Clínica Veterinaria</title>
+</head>
+<body>
+
+    <h3>Formulario de Clínica Veterinaria</h3>
+
+    <form>
+        <label>Confirmación:</label>
+        <input type="text" id="confirmacion" value="confirmado" readonly />
+        <br><br>
+        <button type="button" onclick="enviarConfirmacion()">Enviar confirmación de clínica</button>
+    </form>
+
+    <script>
+        function enviarConfirmacion() {
+
+            const con = document.getElementById("confirmacion").value;
+
+            // Enviar mensaje a la ventana padre
+            window.parent.postMessage(
+                {
+					title: "confirma-cita",   // 🔎 identificador del tipo de mensaje
+					confirma: con
+				},
+                "*" // "http://clinica.com" dominio específico de Cita
+            );
+
+            console.log("Mensaje de confirmación enviado al padre:", con);
+        }
+		
+		// Escuchar mensajes del parent Puerta
+        window.addEventListener("message", function(event) {
+            
+			//if (event.origin !== "http://puerta-principal.com") return;
+
+            // Validar que sea el mensaje esperado
+			if (event.data.title === "id-cita-puerta") {
+				
+				console.log("Mensaje recibido desde Puerta");
+
+				// En una PoC básica podemos aceptar todo
+				// En producción validar: event.origin
+				console.log("Origen:", event.origin);
+				console.log("Datos:", event.data);
+				
+				alert("ID cita recibida en Clínica: " + event.data.idCitaCl);
+            }
+        });
+    </script>
+
+</body>
+</html>
